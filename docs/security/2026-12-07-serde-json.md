@@ -92,10 +92,10 @@ previous version under these features (no old-version execution is claimed): the
 at actual input boundaries, not exploitability of the old build. No claim
 is made about arbitrary JSON/stack DoS unrelated to these advisories.
 
-## Validation blocker outside this lock update
+## Upstream-yank repair
 
-The local cargo-deny 0.22.3 check clears both serde_json advisories but fails
-because the existing `pin-project-lite 0.2.17` is yanked. Bans, licenses and
-sources pass. The owner's "no other lock churn" constraint leaves that
-separate dependency unchanged; no advisory suppression or policy change is
-introduced. This prevents a green cargo-deny verdict for this exact scope.
+The initial cargo-deny check cleared both serde_json advisories but failed
+on the existing yanked `pin-project-lite 0.2.17`. The owner approved a scope
+exception to update only pin-project-lite to 0.2.19 in both locks. This is an
+upstream-yank repair, not a security fix. No advisory suppression or policy
+change is introduced; the serde_json reachability assessment is unchanged.
