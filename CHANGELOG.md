@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- **Repository:** update pin-project-lite from 0.2.17 to 0.2.19 in both
+  lockfiles because upstream yanked the earlier release. This is an upstream
+  yank repair, not a security fix.
+
+- **Security:** update serde_json from 1.0.154 to 1.0.157 in both lockfiles
+  for RUSTSEC-2026-0650 and RUSTSEC-2026-0649. Network/publisher-influenced
+  index JSON reaches embedded-engine Value parsers, and worker events reach
+  the GUI Value parser (`src/protocol.rs:210`). The advisory-specific paths
+  are not reachable in the audited builds: `raw_value` is disabled and no
+  Map-to-RawValue deserialization exists. See the complete input inventory,
+  file:line evidence and regression limits in
+  [the security assessment](docs/security/2026-12-07-serde-json.md).
+
 - **Repository:** accept release signatures from a current signing subkey
   even when an older sibling subkey has expired. Historical signatures made
   before the old subkey expired remain verifiable.
