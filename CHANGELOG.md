@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- **Security:** also update the qualification demo's serde_json lock from
+  1.0.154 to 1.0.157 for RUSTSEC-2026-0649/0650, completing the #46 update.
+  As in the product and fuzz builds, `raw_value` is disabled. The demo
+  deserializes its own serialized typed data, with no Map-to-RawValue path.
+- **Repository:** refresh the root, fuzz and qualification-demo lockfiles
+  using Rust 1.95 and the MSRV-aware fallback resolver, including AccessKit
+  patch updates. Eframe stays at 0.37 and rust-mirror at 0.6.1. Keep the same
+  four reviewed eframe unmaintained-crate exceptions; add no ignores.
+
 - **Repository:** update pin-project-lite from 0.2.17 to 0.2.19 in both
   lockfiles because upstream yanked the earlier release. This is an upstream
   yank repair, not a security fix.
