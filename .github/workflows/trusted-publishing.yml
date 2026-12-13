@@ -69,7 +69,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0 # 1.95.0
+      - uses: dtolnay/rust-toolchain@79536f047a033aa558f358128a1e991ee36b3583 # 1.95.0
       - name: Rust toolchain in use
         run: rustc --version && cargo --version
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -373,7 +373,7 @@ jobs:
           done
           echo "::warning::docs.rs build for $CRATE $VERSION is still pending after 20 minutes; not a pass."
           echo "docs.rs: PENDING" >> "$GITHUB_STEP_SUMMARY"
-      - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0 # 1.95.0
+      - uses: dtolnay/rust-toolchain@79536f047a033aa558f358128a1e991ee36b3583 # 1.95.0
         if: matrix.target == 'x86_64-unknown-linux-gnu'
       - name: Clean locked install from crates.io
         if: matrix.target == 'x86_64-unknown-linux-gnu'

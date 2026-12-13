@@ -86,7 +86,7 @@ jobs:
         with:
           path: tools
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0 # 1.95.0
+      - uses: dtolnay/rust-toolchain@79536f047a033aa558f358128a1e991ee36b3583 # 1.95.0
         with:
           targets: ${{ matrix.target }}
       - name: Rust toolchain in use
@@ -252,7 +252,7 @@ jobs:
           path: tools
           sparse-checkout: scripts
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0 # 1.95.0
+      - uses: dtolnay/rust-toolchain@79536f047a033aa558f358128a1e991ee36b3583 # 1.95.0
       - name: Rust toolchain in use
         run: rustc --version && cargo --version
       - name: SBOM (CycloneDX, every target's dependencies)

@@ -9,7 +9,9 @@
 - **Repository:** refresh the root, fuzz and qualification-demo lockfiles
   using Rust 1.95 and the MSRV-aware fallback resolver, including AccessKit
   patch updates. Eframe stays at 0.37 and rust-mirror at 0.6.1. Keep the same
-  four reviewed eframe unmaintained-crate exceptions; add no ignores.
+  four reviewed eframe unmaintained-crate exceptions; add no ignores. Refresh
+  the rust-toolchain action SHA to the current 1.95.0 branch head to resolve
+  online lint findings, keeping the compiler at 1.95.0.
 
 - **Repository:** update pin-project-lite from 0.2.17 to 0.2.19 in both
   lockfiles because upstream yanked the earlier release. This is an upstream
