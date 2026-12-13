@@ -40,8 +40,10 @@ fetch/sync with progress and resume, multi-version assembly, retention preview
   as a mirror tool.
 - Describe only implemented, demonstrated functionality. Record everything else as
   planned.
-- Framework: eframe/egui, approved by the owner on 2026-11-11. Changing it needs
-  owner approval.
+- Framework: eframe/egui, approved by the owner on 2026-11-11. The owner
+  authorized the 0.38 maintenance upgrade on 2026-12-13, retaining Rust 1.95
+  and the four reviewed unmaintained ignores. No release is authorized.
+  Changing the framework needs owner approval.
 - Never touch the user's real Rustup/Cargo homes or a real Nexus server without
   owner authorization. Never log credentials or disable TLS verification.
 - Dependencies: eframe and rust-mirror (approved 2026-11-11), serde and

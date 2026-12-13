@@ -18,7 +18,7 @@ it cannot, is the error clear and is there a workaround?
 
 ## Known before testing
 
-- The app renders with wgpu through eframe 0.37. wgpu tries Vulkan, DirectX 12,
+- The app renders with wgpu through eframe 0.38. wgpu tries Vulkan, DirectX 12,
   Metal and OpenGL. It does not force a software (CPU) adapter on its own.
 - Windows includes a CPU DirectX 12 renderer (WARP). Untested with this app.
 - The backend can be forced without rebuilding: `WGPU_BACKEND=dx12|vulkan|opengl`.
