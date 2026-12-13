@@ -19,7 +19,7 @@ version = 2
 unmaintained = "all"
 yanked = "deny"
 ignore = [
-    # All four come only through eframe 0.37 (no direct use), and no
+    # All four come only through eframe 0.38 (no direct use), and no
     # maintained replacement exists yet ("No safe upgrade is available").
     # Reviewed 2026-11-15; drop each when eframe moves off it.
     # winit's Wayland window decorations (sctk-adwaita -> ab_glyph):

@@ -30,7 +30,7 @@ required-features = ["fake-backend"]
 fake-backend = []
 
 [dependencies]
-eframe = "0.37"
+eframe = "0.38"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # Compiled-in engine. Operations run in a `--worker` child process of this

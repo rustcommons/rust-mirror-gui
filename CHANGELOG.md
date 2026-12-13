@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- **Repository:** update eframe/egui from 0.37 to 0.38, including the fuzz
+  lockfile, while retaining Rust 1.95 and engine 0.6.1. The application APIs
+  in use need no source changes. Keep the same four reviewed unmaintained
+  dependency exceptions; this upgrade does not resolve those advisories.
+
 - **Security:** also update the qualification demo's serde_json lock from
   1.0.154 to 1.0.157 for RUSTSEC-2026-0649/0650, completing the #46 update.
   As in the product and fuzz builds, `raw_value` is disabled. The demo
