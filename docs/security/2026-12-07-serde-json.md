@@ -99,3 +99,15 @@ on the existing yanked `pin-project-lite 0.2.17`. The owner approved a scope
 exception to update only pin-project-lite to 0.2.19 in both locks. This is an
 upstream-yank repair, not a security fix. No advisory suppression or policy
 change is introduced; the serde_json reachability assessment is unchanged.
+
+## Qualification demo follow-up — 2026-12-13
+
+The independent `qualification/demo/Cargo.lock` still had serde_json
+1.0.154 after #46. The MSRV-aware lock refresh updates it to 1.0.157.
+`qualification/demo/src/main.rs:14` serializes a locally constructed `Line`;
+`:15` deserializes that same string into the typed `Line`, not Value or
+RawValue. No network/publisher input is parsed by this demo. Its serde_json
+feature graph also contains only `default` and `std`, with no `raw_value`
+or Map-to-RawValue path. Both advisory-specific behaviors are therefore
+unreachable here under the audited features, matching #46's applicability
+assessment. Root and fuzz feature graphs remain unchanged by the refresh.
