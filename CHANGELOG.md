@@ -2,51 +2,40 @@
 
 ## [Unreleased]
 
-- **Repository:** update eframe/egui from 0.37 to 0.38, including the fuzz
-  lockfile, while retaining Rust 1.95 and engine 0.6.1. The application APIs
-  in use need no source changes. Keep the same four reviewed unmaintained
-  dependency exceptions; this upgrade does not resolve those advisories.
+## [0.5.5] - 2026-12-14
 
-- **Security:** also update the qualification demo's serde_json lock from
-  1.0.154 to 1.0.157 for RUSTSEC-2026-0649/0650, completing the #46 update.
-  As in the product and fuzz builds, `raw_value` is disabled. The demo
-  deserializes its own serialized typed data, with no Map-to-RawValue path.
-- **Repository:** refresh the root, fuzz and qualification-demo lockfiles
-  using Rust 1.95 and the MSRV-aware fallback resolver, including AccessKit
-  patch updates. Eframe stays at 0.37 and rust-mirror at 0.6.1. Keep the same
-  four reviewed eframe unmaintained-crate exceptions; add no ignores. Refresh
-  the rust-toolchain action SHA to the current 1.95.0 branch head to resolve
-  online lint findings, keeping the compiler at 1.95.0.
-
-- **Repository:** update pin-project-lite from 0.2.17 to 0.2.19 in both
-  lockfiles because upstream yanked the earlier release. This is an upstream
-  yank repair, not a security fix.
-
-- **Security:** update serde_json from 1.0.154 to 1.0.157 in both lockfiles
-  for RUSTSEC-2026-0650 and RUSTSEC-2026-0649. Network/publisher-influenced
-  index JSON reaches embedded-engine Value parsers, and worker events reach
-  the GUI Value parser (`src/protocol.rs:210`). The advisory-specific paths
-  are not reachable in the audited builds: `raw_value` is disabled and no
-  Map-to-RawValue deserialization exists. See the complete input inventory,
-  file:line evidence and regression limits in
-  [the security assessment](docs/security/2026-12-07-serde-json.md).
-
-- **Repository:** accept release signatures from a current signing subkey
-  even when an older sibling subkey has expired. Historical signatures made
-  before the old subkey expired remain verifiable.
-
-- **Repository:** add an OpenPGP `SHA256SUMS.asc` asset to releases after
-  0.5.4. The owner-approved publish job signs and verifies the checksum
-  manifest before creating a crates.io token, using the pinned Rust Commons
-  release key in temporary GnuPG homes. Public verification checks that
-  signature and every listed payload; earlier releases keep their layouts.
-  Revoked signing keys are refused; signatures made before a subkey's expiry
-  remain verifiable after rotation. OpenPGP checks run on Linux; Windows
-  retains checksum and attestation verification. PR tests use throwaway keys.
-
-- **Repository:** record the 0.5.4 publication, main CI before tagging,
-  the complete Trusted Publishing run and public asset verification.
-  Point the download check at v0.5.4.
+- **Engine:** build in rust-mirror 0.6.2. Its HTTP client moves to ureq 3.6
+  and its TLS setup uses Rustls 0.23.49 with the ring provider. Certificate
+  verification, fixed upstream origins, explicit proxies, additive CA roots,
+  resumable transfers and idle read/write timeouts remain enforced. HTTP
+  verification and sparse-index reads refuse non-identity content encodings.
+  The engine also releases workspace/catalog locks explicitly when work ends.
+- **Framework:** update eframe/egui from 0.37 to 0.38 while retaining Rust
+  1.95. The application APIs in use need no source changes. The same four
+  reviewed unmaintained dependency exceptions remain; this upgrade does not
+  resolve those advisories.
+- **Security:** update serde_json from 1.0.154 to 1.0.157 in the root, fuzz
+  and qualification-demo locks for RUSTSEC-2026-0650 and RUSTSEC-2026-0649.
+  Network/publisher-influenced index JSON and worker events reach Value
+  parsers. The previously audited GUI builds did not enable `raw_value`,
+  and no Map-to-RawValue path was found; see the file:line evidence and
+  regression limits in [the security assessment](docs/security/2026-12-07-serde-json.md).
+- **Release verification:** this is the first GUI release with
+  `SHA256SUMS.asc`, an OpenPGP signature of the checksum manifest. The
+  approved publish job signs and verifies before creating a crates.io
+  token, with the pinned Rust Commons key in temporary GnuPG homes. Linux
+  verification checks OpenPGP plus every listed payload; Windows retains
+  checksum and attestation checks. Earlier releases retain their layouts.
+- **Signing-key rotation:** accept a valid new subkey's signature even if
+  an older sibling has expired. Historical signatures made before their
+  signing subkey expired remain verifiable; revoked signatures are refused.
+- **Repository:** refresh all three lockfiles with the Rust 1.95-aware
+  fallback resolver, including AccessKit patches. Update pin-project-lite
+  to 0.2.19 because upstream yanked the earlier version; this is a yank
+  repair, not a security fix. Refresh the Rust 1.95.0 action pin without
+  changing the compiler. Add no advisory ignores.
+- **Repository:** record the 0.5.4 publication and main CI before tagging.
+  Keep the public download check on v0.5.4 until 0.5.5 is published.
 
 ## [0.5.4] - 2026-11-22
 

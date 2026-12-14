@@ -2928,7 +2928,7 @@ dependencies = [
 
 [[package]]
 name = "rust-mirror-gui"
-version = "0.5.4"
+version = "0.5.5"
 dependencies = [
  "eframe",
  "rust-mirror",
