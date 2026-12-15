@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- **Repository:** record the 0.5.5 publication on 2026-12-15, authorized on
+  2026-12-14 with engine 0.6.2 and eframe 0.38. Record the first GUI OpenPGP
+  checksum signing run, nine public assets, registry/docs.rs verification
+  and the successful clean locked registry install. Point the public
+  download check at v0.5.5.
+
 ## [0.5.5] - 2026-12-15
 
 - **Engine:** build in rust-mirror 0.6.2. Its HTTP client moves to ureq 3.6

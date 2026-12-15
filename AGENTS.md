@@ -64,11 +64,13 @@ fetch/sync with progress and resume, multi-version assembly, retention preview
   metadata warnings (PR #38) and readable freshness ages (PR #39).
   The engine stays at rust-mirror 0.6.1; no new dependencies. The owner
   merges, waits for main CI, tags and approves Trusted Publishing.
-  On 2026-12-14 the owner authorized 0.5.5: ship eframe 0.38 and crates.io
-  rust-mirror 0.6.2 after the engine is published, plus the serde_json update,
-  signing-subkey rotation handling and first `SHA256SUMS.asc` release. Keep
-  Rust 1.95. Do not open the final release PR before engine 0.6.2 is on
-  crates.io. Do not merge, tag or publish; the owner handles those steps.
+  On 2026-12-14 the owner authorized 0.5.5 with engine rust-mirror 0.6.2
+  and eframe 0.38, plus the serde_json update, signing-subkey rotation
+  handling and first `SHA256SUMS.asc` release, retaining Rust 1.95.
+  It was published on 2026-12-15 through Trusted Publishing run 49476592956,
+  after successful CI on main, with nine assets and Linux/Windows public
+  verification. This records a completed authorization; future releases
+  still require the owner's authorization. Do not merge, tag or publish.
   CI build artifacts for owner trials are allowed.
 - Prebuilt binaries on GitHub Releases: on 2026-11-15 the owner authorized
   attaching them from now on, replacing the earlier "notes only" rule.
