@@ -23,7 +23,7 @@ can stop or end it.
 
 **New here?** Read the [tutorial](docs/TUTORIAL.md): your first mirror in about 10 minutes.
 
-**Status: 0.5.5.** Eframe 0.38 and built-in rust-mirror 0.6.2 retain
+**Status: 0.5.5, published 2026-12-15.** Eframe 0.38 and built-in rust-mirror 0.6.2 retain
 Rust 1.95 support. The engine updates its HTTP/TLS clients while preserving
 certificate verification, explicit proxy/CA settings and resumable transfers.
 Serde_json is updated to 1.0.157. Releases now include `SHA256SUMS.asc`, an
@@ -274,6 +274,7 @@ writes to a server: use only a fresh, empty test repository.
 ## Documentation
 
 - [Changelog](CHANGELOG.md) and [GitHub Releases](https://github.com/rustcommons/rust-mirror-gui/releases)
+- [0.5.5 publication record](docs/evals/2026-12-15-v0.5.5-publication.md): registry, signed assets, docs.rs and clean-install evidence
 - [Release notes for 0.5.5](docs/releases/v0.5.5.md), [0.5.4](docs/releases/v0.5.4.md), [0.5.3](docs/releases/v0.5.3.md), [0.5.2](docs/releases/v0.5.2.md), [0.5.1](docs/releases/v0.5.1.md), [0.5.0](docs/releases/v0.5.0.md), [0.4.3](docs/releases/v0.4.3.md), [0.4.2](docs/releases/v0.4.2.md), [0.4.1](docs/releases/v0.4.1.md), [0.4.0](docs/releases/v0.4.0.md), [0.3.0](docs/releases/v0.3.0.md), [0.2.0](docs/releases/v0.2.0.md) and [0.1.0](docs/releases/v0.1.0.md)
 - [Design and architecture](docs/DESIGN.md)
 - [Roadmap](docs/ROADMAP.md): planned and deferred work, including no-GPU and Remote Desktop testing
