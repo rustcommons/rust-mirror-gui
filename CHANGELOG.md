@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.5.5] - 2026-12-14
+## [0.5.5] - 2026-12-15
 
 - **Engine:** build in rust-mirror 0.6.2. Its HTTP client moves to ureq 3.6
   and its TLS setup uses Rustls 0.23.49 with the ring provider. Certificate
