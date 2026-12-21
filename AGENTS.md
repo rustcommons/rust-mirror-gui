@@ -49,6 +49,12 @@ fetch/sync with progress and resume, multi-version assembly, retention preview
 - Dependencies: eframe and rust-mirror (approved 2026-11-11), serde and
   serde_json (approved by the owner 2026-11-11 for the event protocol). Add
   nothing else without owner approval.
+- Owner-approved preparation (2026-12-21): handle engine 0.7.0's `warning`
+  event using `code`, `message` and `manifest_sha256` from EVENTS.md; show
+  per-selection `allow_unsigned_manifest` from the library. Keep the PR a
+  draft until crates.io rust-mirror 0.7.0 is published, then move the
+  dependency to 0.7 and finish validation. A pinned main checkout may be
+  used for a local check; never commit a git/path engine dependency.
 - Publishing crates, binaries or releases requires explicit owner authorization.
   The owner authorized 0.5.1 on 2026-11-16 (the security baseline on main,
   SBOM and SLSA L3 release builds, rust-mirror 0.5.4), published through

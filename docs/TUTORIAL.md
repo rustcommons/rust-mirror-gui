@@ -96,6 +96,26 @@ When the app starts, the top bar should say
 built-in engine; 0.5.5 has 0.6.2). If it shows a red message,
 open **About the engine** (see [Troubleshooting](#9-troubleshooting)).
 
+### Next release: manifest signature policy (draft, engine 0.7.0)
+
+New selections require signed Rust channel manifests by default. The
+Selections page shows that policy for each selection. For an unsigned
+historical manifest, **Allow unsigned historical manifests** records
+`allow_unsigned_manifest = true` only for that selection in the saved
+configuration. A present invalid signature still stops the operation.
+This does not change proxy/TLS settings or the verification of crate files.
+
+Plan preview shows the recorded signature policy even when file details
+are collapsed. Older plans without that evidence are labelled accordingly;
+the engine must reverify them. When the backend accepts a manifest unsigned
+under the saved opt-out, the job shows its message in amber and preserves
+it in Activity. The warning does not stop the run or mean it completed;
+a later result may still fail. Earlier warning messages remain in Activity
+when several manifests produce warnings.
+
+This UI is being prepared for rust-mirror 0.7.0 and is not available in the
+published GUI 0.5.5 / engine 0.6.2 release.
+
 ## 2. Your first mirror in about 10 minutes
 
 This demo downloads about **300 MB** from `static.rust-lang.org`: Rust 1.90.0,

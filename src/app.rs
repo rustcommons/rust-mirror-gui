@@ -566,6 +566,15 @@ impl App {
                     remove = Some(i);
                 }
             });
+            ui.label(
+                RichText::new(selection_signature_policy(sel.allow_unsigned_manifest))
+                    .small()
+                    .color(if sel.allow_unsigned_manifest {
+                        AMBER
+                    } else {
+                        Color32::GRAY
+                    }),
+            );
         }
         if let Some(i) = remove {
             self.draft.selections.remove(i);
@@ -628,6 +637,23 @@ impl App {
                     .small(),
             );
         });
+        ui.label(RichText::new("Rust manifest signatures").strong());
+        ui.checkbox(
+            &mut sel.allow_unsigned_manifest,
+            "Allow unsigned historical manifests",
+        );
+        ui.label(
+            RichText::new(selection_signature_policy(sel.allow_unsigned_manifest)).color(
+                if sel.allow_unsigned_manifest {
+                    AMBER
+                } else {
+                    Color32::GRAY
+                },
+            ),
+        );
+        if sel.allow_unsigned_manifest {
+            ui.label(RichText::new("Recorded for this selection. Only a missing signature may be accepted; an invalid signature still stops the run.").color(AMBER));
+        }
         ui.label(RichText::new("Host platforms (where the compiler runs)").strong());
         for (triple, label) in TESTED_HOSTS {
             let mut on = sel.hosts.iter().any(|h| h == triple);
@@ -1308,6 +1334,15 @@ impl App {
         });
         let (text, color) = health_text(op, job);
         banner(ui, color, &text);
+        if let Some(warning) = &job.progress.warning {
+            banner(ui, AMBER, &format!("⚠ {}", warning.message));
+            if job.progress.warning_count > 1 {
+                ui.label(format!(
+                    "{} warnings received; see Activity for earlier messages.",
+                    job.progress.warning_count
+                ));
+            }
+        }
         let health = job.health();
         match &health {
             Health::Failed { kind, .. } => {
@@ -2004,6 +2039,29 @@ fn release_status(catalog: Option<&serde_json::Value>) -> String {
     )
 }
 
+fn selection_signature_policy(allow_unsigned_manifest: bool) -> &'static str {
+    if allow_unsigned_manifest {
+        "Unsigned historical manifests allowed (recorded opt-out)"
+    } else {
+        "Require signed Rust manifests (default)"
+    }
+}
+
+fn plan_signature_policy(plan: &serde_json::Value) -> &'static str {
+    match plan
+        .get("selection")
+        .and_then(|s| s.get("allow_unsigned_manifest"))
+        .and_then(serde_json::Value::as_bool)
+        .or_else(|| {
+            plan.get("verification")
+                .and_then(|v| v.get("allow_unsigned_manifest"))
+                .and_then(serde_json::Value::as_bool)
+        }) {
+        Some(allow) => selection_signature_policy(allow),
+        None => "Signature policy not recorded in this older plan; the engine must reverify it",
+    }
+}
+
 fn show_plans(ui: &mut egui::Ui, plans: &[serde_json::Value]) {
     let text = |v: &serde_json::Value, k: &str| {
         v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string()
@@ -2098,6 +2156,29 @@ fn show_plans(ui: &mut egui::Ui, plans: &[serde_json::Value]) {
             })
             .unwrap_or_default();
         let has_sizes = plan.get("sizes").is_some();
+        ui.label(
+            RichText::new(format!(
+                "{}: {}",
+                text(&sel, "name"),
+                plan_signature_policy(plan)
+            ))
+            .color(
+                if plan
+                    .get("verification")
+                    .and_then(|v| v.get("allow_unsigned_manifest"))
+                    .and_then(serde_json::Value::as_bool)
+                    == Some(false)
+                    || sel
+                        .get("allow_unsigned_manifest")
+                        .and_then(serde_json::Value::as_bool)
+                        == Some(false)
+                {
+                    Color32::GRAY
+                } else {
+                    AMBER
+                },
+            ),
+        );
         egui::CollapsingHeader::new(title)
             .id_salt(("plan", i))
             .default_open(i == 0)
@@ -2413,6 +2494,68 @@ mod layout_tests {
         check(&mut app, "Publish with an activity log");
 
         assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
+
+    #[test]
+    fn manifest_warning_message_is_painted_in_the_job_view() {
+        let mut app = test_app();
+        let spec = ops::sync("/fake", "mirror.toml", "run", "", SyncMode::New);
+        let message = "Unsigned historical manifest accepted under the saved opt-out";
+        let events = format!(
+            r#"{{"type":"warning","code":"unsigned_manifest","message":"{message}"}}
+{{"type":"result","ok":true}}"#
+        );
+        app.job = Some((Op::Sync, Job::replayed(spec, &events)));
+        let ctx = egui::Context::default();
+        crate::fonts::install(&ctx);
+        let mut found = false;
+        for _ in 0..3 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1200.0, 1000.0),
+                )),
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| app.job_view(ui, &[Op::Sync]));
+            out.textures_delta.clear();
+            found = out.shapes.iter().any(|shape| match &shape.shape {
+                egui::epaint::Shape::Text(text) => {
+                    text.galley.text().contains(message)
+                        && text
+                            .galley
+                            .job
+                            .sections
+                            .iter()
+                            .any(|section| section.format.color == AMBER)
+                }
+                _ => false,
+            });
+        }
+        assert!(
+            found,
+            "the backend warning message must be visible in warning colour"
+        );
+    }
+
+    #[test]
+    fn plans_show_the_library_signature_policy_without_assuming_legacy_verification() {
+        assert_eq!(
+            plan_signature_policy(
+                &serde_json::json!({"selection": {"allow_unsigned_manifest": true}})
+            ),
+            selection_signature_policy(true)
+        );
+        assert_eq!(
+            plan_signature_policy(
+                &serde_json::json!({"verification": {"allow_unsigned_manifest": false, "result":"verified"}})
+            ),
+            selection_signature_policy(false)
+        );
+        assert!(
+            plan_signature_policy(&serde_json::json!({"selection": {"name":"old"}}))
+                .contains("not recorded")
+        );
     }
 
     #[test]

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- **Draft for engine 0.7.0:** display backend `warning` messages in amber
+  in the job view and activity log while the run continues. Expose the
+  per-selection `allow_unsigned_manifest` policy, defaulting to required
+  signatures, in the editor, saved configuration and plan preview. An
+  explicit opt-out permits missing historical signatures only; verification
+  and refusal of bad signatures remain in the engine. This draft awaits
+  the crates.io 0.7.0 dependency before it can be merged.
+
 - **Repository:** record the 0.5.5 publication on 2026-12-15, authorized on
   2026-12-14 with engine 0.6.2 and eframe 0.38. Record the first GUI OpenPGP
   checksum signing run, nine public assets, registry/docs.rs verification

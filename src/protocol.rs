@@ -155,6 +155,15 @@ pub struct Log {
     pub message: String,
 }
 
+/// Nonterminal backend warning (EVENTS.md, planned rust-mirror 0.7.0).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Warning {
+    pub code: String,
+    pub message: String,
+    #[serde(default)]
+    pub manifest_sha256: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct ErrorInfo {
     pub kind: String,
@@ -187,6 +196,7 @@ pub enum Event {
     Retry(Retry),
     Heartbeat(Heartbeat),
     Log(Log),
+    Warning(Warning),
     Result(Outcome),
     /// Valid JSON object with a type this GUI does not know (kept for display).
     Unknown {
@@ -229,6 +239,7 @@ impl Event {
             "retry" => typed(value).map(Event::Retry),
             "heartbeat" => typed(value).map(Event::Heartbeat),
             "log" => typed(value).map(Event::Log),
+            "warning" => typed(value).map(Event::Warning),
             "result" => typed(value).map(Event::Result),
             _ => {
                 return Event::Unknown {
@@ -321,6 +332,26 @@ mod tests {
             Event::Result(o) => assert_eq!(o.error.unwrap().kind, "cancelled"),
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn warnings_use_the_documented_code_and_remain_forward_compatible() {
+        let Event::Warning(w) = Event::parse(
+            r#"{"type":"warning","code":"unsigned_manifest","manifest_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","message":"unsigned manifest accepted","extra":true}"#,
+        ) else {
+            panic!("warning must be recognised");
+        };
+        assert_eq!(w.code, "unsigned_manifest");
+        assert_eq!(w.message, "unsigned manifest accepted");
+        assert_eq!(w.manifest_sha256, Some("a".repeat(64)));
+        assert!(matches!(
+            Event::parse(r#"{"type":"warning","code":"future_code","message":"future warning"}"#),
+            Event::Warning(_)
+        ));
+        assert!(matches!(
+            Event::parse(r#"{"type":"warning","code":"unsigned_manifest"}"#),
+            Event::Malformed { .. }
+        ));
     }
 
     #[test]
