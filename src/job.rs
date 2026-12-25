@@ -143,6 +143,9 @@ pub struct Progress {
     pub heartbeat: Option<(String, String, Option<String>)>,
     pub result: Option<Outcome>,
     pub protocol_warnings: usize,
+    /// Latest warning stays visible; earlier messages remain in the bounded activity log.
+    pub warning: Option<protocol::Warning>,
+    pub warning_count: usize,
     pub events: u64,
 }
 
@@ -280,6 +283,11 @@ impl Progress {
                     _ => LogKind::Info,
                 };
                 Some((kind, l.message.clone()))
+            }
+            Event::Warning(w) => {
+                self.warning = Some(w.clone());
+                self.warning_count = self.warning_count.saturating_add(1);
+                Some((LogKind::Warn, w.message.clone()))
             }
             Event::Result(o) => {
                 self.result = Some(o.clone());
@@ -972,5 +980,28 @@ mod tests {
             r#"{"type":"retry","path":"cargo/crates/x/x-1.crate","attempt":2,"wait_seconds":30,"kind":"rate_limited","reason":"429"}"#,
         ));
         assert!(log.unwrap().1.contains("slow down"));
+    }
+    #[test]
+    fn warning_does_not_override_a_later_failure() {
+        let mut progress = Progress::default();
+        let log = progress.apply(&Event::parse(r#"{"type":"warning","code":"unsigned_manifest","message":"unsigned manifest accepted"}"#)).unwrap();
+        assert!(log.0 == LogKind::Warn);
+        assert!(progress.result.is_none());
+        progress.apply(&Event::parse(
+            r#"{"type":"result","ok":false,"error":{"kind":"network","message":"later failure"}}"#,
+        ));
+        assert!(!progress.result.as_ref().unwrap().ok);
+        assert_eq!(
+            progress
+                .result
+                .as_ref()
+                .unwrap()
+                .error
+                .as_ref()
+                .unwrap()
+                .kind,
+            "network"
+        );
+        assert_eq!(progress.warning_count, 1);
     }
 }

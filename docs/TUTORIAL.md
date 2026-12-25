@@ -92,9 +92,32 @@ rust-mirror-gui
   `~/.config/rust-mirror-gui/settings.json` on Linux.
 
 When the app starts, the top bar should say
-**"✔ rust-mirror 0.6.2 built in · event protocol 1"** (the version of the
-built-in engine; 0.5.5 has 0.6.2). If it shows a red message,
+**"✔ rust-mirror 0.7.0 built in · event protocol 1"** (the version of the
+built-in engine; GUI 0.6.0 has 0.7.0). If it shows a red message,
 open **About the engine** (see [Troubleshooting](#9-troubleshooting)).
+
+### Manifest signature policy (GUI 0.6.0, engine 0.7.0)
+
+New selections require signed Rust channel manifests by default. The
+Selections page shows that policy for each selection. For an unsigned
+historical manifest, **Allow unsigned historical manifests** records
+`allow_unsigned_manifest = true` only for that selection in the saved
+configuration. A present invalid signature still stops the operation.
+This does not change proxy/TLS settings or the verification of crate files.
+
+Plan preview shows the recorded signature policy even when file details
+are collapsed. Older plans without that evidence are labelled accordingly;
+the engine must reverify them. When the backend accepts a manifest unsigned
+under the saved opt-out, the job shows its message in amber and preserves
+it in Activity. The warning does not stop the run or mean it completed;
+a later result may still fail. Earlier warning messages remain in Activity
+when several manifests produce warnings.
+
+Upgrading a 0.6.x-engine mirror needs care: recover missing signature
+sidecars online before offline use, keep the original generation unchanged,
+and use engine 0.7.0 throughout the new generation. Do not edit an active
+frozen plan or resume receipt to change policy. See the
+[0.6.0 migration notes](releases/v0.6.0.md#upgrade) for existing mirrors.
 
 ## 2. Your first mirror in about 10 minutes
 

@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
+- **Manifest authentication:** embed crates.io rust-mirror 0.7.0. Rust
+  channel manifests are authenticated with the engine's pinned Rust OpenPGP
+  key before their component hashes are trusted. Verification is required
+  by default; missing, invalid or wrong-signer signatures stop the operation.
+- **Signature policy:** show the policy for each selection in the editor,
+  selection list and plan preview. An explicit, recorded per-selection
+  opt-out permits only missing historical signatures, never invalid ones.
+  Old plans without policy evidence are labelled as needing re-verification.
+- **Job warnings:** display engine warning messages in amber in the job view
+  and Activity without stopping progress. A warning is not completion; a
+  later failure still fails the job.
+- **Upgrade:** existing configurations default to strict verification.
+  Older plans and mirrors without signature sidecars need online recovery
+  or a new authenticated generation before offline use. Keep frozen plans,
+  resume policy and original generations unchanged; see the migration steps
+  in the [0.6.0 notes](docs/releases/v0.6.0.md).
+- **Compatibility:** use a GUI minor release because manifest acceptance,
+  legacy-mirror handling and the visible worker warning change public
+  behavior. Event protocol remains 1. Eframe stays 0.38 and Rust stays 1.95.
+  Root and fuzz resolve published engine 0.7.0; no git/path engine or new
+  direct dependency is added. OpenPGP dependencies come through the engine.
+
 - **Repository:** record the 0.5.5 publication on 2026-12-15, authorized on
   2026-12-14 with engine 0.6.2 and eframe 0.38. Record the first GUI OpenPGP
   checksum signing run, nine public assets, registry/docs.rs verification

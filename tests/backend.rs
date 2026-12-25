@@ -84,6 +84,34 @@ fn successful_run_reports_progress() {
 
 #[cfg(feature = "fake-backend")]
 #[test]
+fn unsigned_manifest_warning_is_visible_and_the_worker_keeps_running() {
+    use rust_mirror_gui::job::LogKind;
+    let mut job = Job::start(spec("unsigned-manifest", 50), || {}).unwrap();
+    wait_for(&mut job, Duration::from_secs(30), |j| {
+        j.progress.warning.is_some()
+    });
+    assert!(matches!(job.health(), Health::Running(_)));
+    assert!(job.progress.result.is_none());
+    let warning = job.progress.warning.as_ref().unwrap();
+    assert_eq!(warning.code, "unsigned_manifest");
+    assert_eq!(warning.manifest_sha256, Some("a".repeat(64)));
+    assert!(job
+        .log
+        .iter()
+        .any(|line| line.kind == LogKind::Warn && line.text == warning.message));
+    assert!(!job
+        .log
+        .iter()
+        .any(|line| line.kind == LogKind::Error || line.text.contains("unrecognised")));
+    wait_for(&mut job, Duration::from_secs(30), Job::finished);
+    assert_eq!(job.health(), Health::Succeeded);
+    assert_eq!(job.progress.warning_count, 1);
+    assert_eq!(job.progress.protocol_warnings, 0);
+    assert_eq!(job.progress.files.len(), 4);
+}
+
+#[cfg(feature = "fake-backend")]
+#[test]
 fn typed_failure_is_reported() {
     let mut job = Job::start(spec("fail", 5), || {}).unwrap();
     wait_for(&mut job, Duration::from_secs(30), Job::finished);

@@ -6,7 +6,7 @@
 //! - `FAKE_SCENARIO`: `ok` (default), `fail`, `stall`, `quiet-stage`,
 //!   `ignore-cancel`, `garbage`, `crash`, `legacy`, `protocol2`, `big-result`
 //!   (a 3 MiB result line, like a large crate preview), `metadata-warnings`
-//!   (10,000 synthetic metadata warnings in a crate preview)
+//!   (10,000 synthetic metadata warnings in a crate preview), `unsigned-manifest`
 //! - `FAKE_STEP_MS`: delay between steps in ms (default 300)
 use std::io::{BufRead, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -145,6 +145,11 @@ fn main() {
             r#"{{"type":"result","ok":false,"report":null,"error":{body}}}"#
         ));
         std::process::exit(1);
+    }
+    if scenario == "unsigned-manifest" {
+        emit(
+            r#"{"type":"warning","code":"unsigned_manifest","manifest_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","message":"unsigned manifest accepted under explicit allow_unsigned_manifest policy"}"#,
+        );
     }
     let estimate = has("--estimate-sizes");
     let total_expected: u64 = 87_000_000 + 9_800_000 + 21_000_000 + 13_500_000;

@@ -20,6 +20,7 @@ pub struct SelectionDraft {
     pub minimal: bool,
     pub components: String,
     pub targets: String,
+    pub allow_unsigned_manifest: bool,
 }
 
 impl SelectionDraft {
@@ -32,6 +33,20 @@ impl SelectionDraft {
             minimal: true,
             components: String::new(),
             targets: String::new(),
+            allow_unsigned_manifest: false,
+        }
+    }
+
+    /// Use the library's actual selection fields (requires rust-mirror 0.7).
+    pub fn selection(&self) -> rust_mirror::selection::Selection {
+        rust_mirror::selection::Selection {
+            name: self.name.trim().into(),
+            toolchain: self.toolchain.trim().into(),
+            hosts: self.all_hosts(),
+            profile: if self.minimal { "minimal" } else { "default" }.into(),
+            components: split_list(&self.components),
+            targets: split_list(&self.targets),
+            allow_unsigned_manifest: self.allow_unsigned_manifest,
         }
     }
 
@@ -149,19 +164,21 @@ impl ConfigDraft {
             u64::from(self.budget_gib) * 1024 * 1024 * 1024
         ));
         for sel in &self.selections {
+            let selection = sel.selection();
             out.push_str("\n[[selections]]\n");
-            out.push_str(&format!("name = {}\n", s(sel.name.trim())));
-            out.push_str(&format!("toolchain = {}\n", s(sel.toolchain.trim())));
-            out.push_str(&format!("hosts = {}\n", list(&sel.all_hosts())));
             out.push_str(&format!(
-                "profile = {}\n",
-                s(if sel.minimal { "minimal" } else { "default" })
+                "allow_unsigned_manifest = {}\n",
+                selection.allow_unsigned_manifest
             ));
-            let components = split_list(&sel.components);
+            out.push_str(&format!("name = {}\n", s(&selection.name)));
+            out.push_str(&format!("toolchain = {}\n", s(&selection.toolchain)));
+            out.push_str(&format!("hosts = {}\n", list(&selection.hosts)));
+            out.push_str(&format!("profile = {}\n", s(&selection.profile)));
+            let components = selection.components;
             if !components.is_empty() {
                 out.push_str(&format!("components = {}\n", list(&components)));
             }
-            let targets = split_list(&sel.targets);
+            let targets = selection.targets;
             if !targets.is_empty() {
                 out.push_str(&format!("targets = {}\n", list(&targets)));
             }
@@ -185,6 +202,20 @@ mod tests {
         assert!(text.contains(r#"components = ["rust-src", "clippy"]"#));
         assert!(!text.contains("targets"));
         assert!(c.problems().is_empty());
+    }
+
+    #[test]
+    fn signature_policy_defaults_to_required_and_opt_out_is_per_selection() {
+        let mut draft = ConfigDraft::default();
+        let strict = rust_mirror::selection::Config::parse(&draft.to_toml()).unwrap();
+        assert!(!strict.selections[0].allow_unsigned_manifest);
+        draft.selections[0].allow_unsigned_manifest = true;
+        draft.selections.push(SelectionDraft::new("still-strict"));
+        let recorded = rust_mirror::selection::Config::parse(&draft.to_toml()).unwrap();
+        assert!(recorded.selections[0].allow_unsigned_manifest);
+        assert!(!recorded.selections[1].allow_unsigned_manifest);
+        assert_eq!(recorded.selections[0], draft.selections[0].selection());
+        assert_eq!(recorded.selections[1], draft.selections[1].selection());
     }
 
     #[test]

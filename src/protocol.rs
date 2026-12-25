@@ -155,6 +155,15 @@ pub struct Log {
     pub message: String,
 }
 
+/// Nonterminal backend warning (EVENTS.md, rust-mirror 0.7.0).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Warning {
+    pub code: String,
+    pub message: String,
+    #[serde(default)]
+    pub manifest_sha256: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct ErrorInfo {
     pub kind: String,
@@ -187,6 +196,7 @@ pub enum Event {
     Retry(Retry),
     Heartbeat(Heartbeat),
     Log(Log),
+    Warning(Warning),
     Result(Outcome),
     /// Valid JSON object with a type this GUI does not know (kept for display).
     Unknown {
@@ -229,6 +239,7 @@ impl Event {
             "retry" => typed(value).map(Event::Retry),
             "heartbeat" => typed(value).map(Event::Heartbeat),
             "log" => typed(value).map(Event::Log),
+            "warning" => typed(value).map(Event::Warning),
             "result" => typed(value).map(Event::Result),
             _ => {
                 return Event::Unknown {
@@ -321,6 +332,65 @@ mod tests {
             Event::Result(o) => assert_eq!(o.error.unwrap().kind, "cancelled"),
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn warnings_use_the_documented_code_and_remain_forward_compatible() {
+        let Event::Warning(w) = Event::parse(
+            r#"{"type":"warning","code":"unsigned_manifest","manifest_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","message":"unsigned manifest accepted","extra":true}"#,
+        ) else {
+            panic!("warning must be recognised");
+        };
+        assert_eq!(w.code, "unsigned_manifest");
+        assert_eq!(w.message, "unsigned manifest accepted");
+        assert_eq!(w.manifest_sha256, Some("a".repeat(64)));
+        assert!(matches!(
+            Event::parse(r#"{"type":"warning","code":"future_code","message":"future warning"}"#),
+            Event::Warning(_)
+        ));
+        assert!(matches!(
+            Event::parse(r#"{"type":"warning","code":"unsigned_manifest"}"#),
+            Event::Malformed { .. }
+        ));
+    }
+
+    #[test]
+    fn published_engine_warning_and_signature_failure_match_gui_protocol() {
+        // Round-trip through the actual engine's event type, including its
+        // non-exhaustive warning variant, instead of only handwritten JSON.
+        let engine: rust_mirror::events::EventKind = serde_json::from_value(serde_json::json!({
+            "type": "warning",
+            "code": "unsigned_manifest",
+            "manifest_sha256": "b".repeat(64),
+            "message": "manifest accepted under recorded unsigned policy"
+        }))
+        .unwrap();
+        let Event::Warning(warning) = Event::parse(&serde_json::to_string(&engine).unwrap()) else {
+            panic!("published engine warning must be displayed");
+        };
+        assert_eq!(warning.code, "unsigned_manifest");
+        assert_eq!(
+            warning.manifest_sha256.as_deref(),
+            Some("b".repeat(64).as_str())
+        );
+        assert_eq!(
+            warning.message,
+            "manifest accepted under recorded unsigned policy"
+        );
+
+        let engine = rust_mirror::events::EventKind::Result {
+            ok: false,
+            report: None,
+            error: Some(rust_mirror::Error::new(
+                rust_mirror::ErrorKind::Signature,
+                "manifest signature refused",
+            )),
+        };
+        let Event::Result(result) = Event::parse(&serde_json::to_string(&engine).unwrap()) else {
+            panic!("published engine refusal must remain a terminal result");
+        };
+        assert!(!result.ok);
+        assert_eq!(result.error.unwrap().kind, "signature");
     }
 
     #[test]
