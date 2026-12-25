@@ -42,7 +42,7 @@ fetch/sync with progress and resume, multi-version assembly, retention preview
   planned.
 - Framework: eframe/egui, approved by the owner on 2026-11-11. The owner
   authorized the 0.38 maintenance upgrade on 2026-12-13, retaining Rust 1.95
-  and the four reviewed unmaintained ignores. No release is authorized.
+  and the four reviewed unmaintained ignores.
   Changing the framework needs owner approval.
 - Never touch the user's real Rustup/Cargo homes or a real Nexus server without
   owner authorization. Never log credentials or disable TLS verification.
@@ -53,8 +53,9 @@ fetch/sync with progress and resume, multi-version assembly, retention preview
   event using `code`, `message` and `manifest_sha256` from EVENTS.md; show
   per-selection `allow_unsigned_manifest` from the library. Keep the PR a
   draft until crates.io rust-mirror 0.7.0 is published, then move the
-  dependency to 0.7 and finish validation. A pinned main checkout may be
-  used for a local check; never commit a git/path engine dependency.
+  dependency to 0.7 and finish validation. The engine is now published;
+  release checks must use the registry dependency. Never commit a git/path
+  engine dependency.
 - Publishing crates, binaries or releases requires explicit owner authorization.
   The owner authorized 0.5.1 on 2026-11-16 (the security baseline on main,
   SBOM and SLSA L3 release builds, rust-mirror 0.5.4), published through
@@ -77,6 +78,13 @@ fetch/sync with progress and resume, multi-version assembly, retention preview
   after successful CI on main, with nine assets and Linux/Windows public
   verification. This records a completed authorization; future releases
   still require the owner's authorization. Do not merge, tag or publish.
+  On 2026-12-24 the owner authorized the GUI release on crates.io
+  rust-mirror 0.7.0. Version 0.6.0 records the public behavior changes from
+  strict manifest authentication, migration of legacy evidence, visible
+  nonterminal warnings and per-selection signature policy. Retain eframe
+  0.38 and Rust 1.95. Finish PR #51 and release preparation together; the
+  owner merges, waits for main CI, tags and approves Trusted Publishing.
+  Do not merge, tag or publish from this task.
   CI build artifacts for owner trials are allowed.
 - Prebuilt binaries on GitHub Releases: on 2026-11-15 the owner authorized
   attaching them from now on, replacing the earlier "notes only" rule.

@@ -1,9 +1,11 @@
 # Draft GUI support for manifest warnings and policy
 
-Owner-requested preparation for rust-mirror 0.7.0, 2026-12-21. This PR
-must remain a draft until 0.7.0 is on crates.io. The committed root and
-fuzz dependencies/locks still resolve crates.io 0.6.2; no git/path engine
-dependency or local Cargo configuration is committed.
+Owner-requested preparation for rust-mirror 0.7.0, 2026-12-21. The
+initial draft used pinned engine main locally and committed crates.io
+0.6.2. On 2026-12-25 the published engine became available and PR #51
+moved to registry 0.7.0 as part of the owner-authorized GUI 0.6.0 release.
+The initial checks and synthetic captures below are historical; current
+registry validation is tracked in [the release record](2026-12-25-v0.6.0-validation.md).
 
 ## Contract checked
 
@@ -47,10 +49,10 @@ through the library parser, and legacy/current plan-policy display.
 
 Local validation used an isolated copy of the GUI with a temporary Cargo
 patch to the pinned engine checkout. That local patch and its regenerated
-lockfile are outside the committed worktree. This is necessary because
-published 0.6.2 lacks the new Selection field: compilation/CI against the
-committed dependency is blocked until the 0.7.0 update, intentionally making
-this draft unsuitable for merge or release.
+lockfile are outside the committed worktree. At that time, published
+0.6.2 lacked the new Selection field and the
+draft could not compile against its committed dependency. The subsequent
+registry 0.7.0 update removes that blocker; see the release record.
 
 Against that pinned main checkout, Rust 1.95 all-feature tests pass:
 50 unit tests, 20 process/integration tests and 2 JSON regressions (72 total).
@@ -78,11 +80,10 @@ Nonterminal warning while progress continues:
 
 ![Warning during a running synthetic fake-backend job](../screenshots/unsigned-manifest-warning-synthetic-main.png)
 
-## Before marking ready
+## Completion against the published engine
 
-After crates.io rust-mirror 0.7.0 is published, change the root requirement
-to 0.7, update the exact fuzz pin and both locks, and update the worker's
-compiled-library version constant. Reconcile the final published contract,
-remove the temporary dependency-blocker wording, and repeat standard CI,
-release dry run and launch checks with the actual registry dependency.
-No merge or release is authorized by this preparation task.
+Root now requires 0.7, fuzz pins =0.7.0, both locks use the published
+registry checksum, and the worker reports 0.7.0. The final published event
+contract and typed selection policy were reconciled with v0.7.0. The owner
+authorized release preparation on 2026-12-24; merge, tag and publication
+remain with the owner. See the release record for completed and pending checks.

@@ -23,13 +23,16 @@ can stop or end it.
 
 **New here?** Read the [tutorial](docs/TUTORIAL.md): your first mirror in about 10 minutes.
 
-**Status: 0.5.5, published 2026-12-15.** Eframe 0.38 and built-in rust-mirror 0.6.2 retain
-Rust 1.95 support. The engine updates its HTTP/TLS clients while preserving
-certificate verification, explicit proxy/CA settings and resumable transfers.
-Serde_json is updated to 1.0.157. Releases now include `SHA256SUMS.asc`, an
-OpenPGP signature of the checksum manifest, alongside the published crate,
-SBOM and signed provenance bundle. Crate previews keep grouped metadata
-warnings with collapsed, capped details and readable freshness ages. 0.5.1 is the
+**Status: 0.6.0 release candidate; 0.5.5 remains the published GUI.**
+Built-in rust-mirror 0.7.0 authenticates Rust channel manifests before
+trusting their component hashes. Verification is required by default;
+the selection editor offers an explicit recorded opt-out only for missing
+historical signatures. Job warnings appear in amber while work continues.
+Read the [upgrade notes](docs/releases/v0.6.0.md#upgrade) before opening an
+older mirror offline. Eframe stays 0.38 and Rust 1.95 remains supported.
+Releases retain the OpenPGP-signed checksum manifest, SBOM and provenance
+bundle. Crate previews retain grouped warnings and readable freshness ages.
+0.5.1 is the
 first release whose downloads come with an
 SBOM, SLSA Build Level 3 provenance and reproducible builds. 0.5.0 builds its fonts in (no system fonts needed) and
 documents the [supported platforms](#supported-platforms). 0.4.3 is the
@@ -42,7 +45,7 @@ small windows and scaled displays. 0.4.0 added Cargo.lock import and crate
 retention. Tested inside real Remote Desktop sessions on Windows Server 2022
 and 2025 and with xrdp on Linux ([record](docs/evals/2026-11-15-remote-desktop.md));
 macOS runtime and screen readers are not yet verified; see
-[known limits](docs/releases/v0.5.5.md#validation-and-limits).
+[known limits](docs/releases/v0.6.0.md#validation-and-limits).
 
 ## Supported platforms
 
@@ -275,7 +278,7 @@ writes to a server: use only a fresh, empty test repository.
 
 - [Changelog](CHANGELOG.md) and [GitHub Releases](https://github.com/rustcommons/rust-mirror-gui/releases)
 - [0.5.5 publication record](docs/evals/2026-12-15-v0.5.5-publication.md): registry, signed assets, docs.rs and clean-install evidence
-- [Release notes for 0.5.5](docs/releases/v0.5.5.md), [0.5.4](docs/releases/v0.5.4.md), [0.5.3](docs/releases/v0.5.3.md), [0.5.2](docs/releases/v0.5.2.md), [0.5.1](docs/releases/v0.5.1.md), [0.5.0](docs/releases/v0.5.0.md), [0.4.3](docs/releases/v0.4.3.md), [0.4.2](docs/releases/v0.4.2.md), [0.4.1](docs/releases/v0.4.1.md), [0.4.0](docs/releases/v0.4.0.md), [0.3.0](docs/releases/v0.3.0.md), [0.2.0](docs/releases/v0.2.0.md) and [0.1.0](docs/releases/v0.1.0.md)
+- [Release notes for 0.6.0](docs/releases/v0.6.0.md), [0.5.5](docs/releases/v0.5.5.md), [0.5.4](docs/releases/v0.5.4.md), [0.5.3](docs/releases/v0.5.3.md), [0.5.2](docs/releases/v0.5.2.md), [0.5.1](docs/releases/v0.5.1.md), [0.5.0](docs/releases/v0.5.0.md), [0.4.3](docs/releases/v0.4.3.md), [0.4.2](docs/releases/v0.4.2.md), [0.4.1](docs/releases/v0.4.1.md), [0.4.0](docs/releases/v0.4.0.md), [0.3.0](docs/releases/v0.3.0.md), [0.2.0](docs/releases/v0.2.0.md) and [0.1.0](docs/releases/v0.1.0.md)
 - [Design and architecture](docs/DESIGN.md)
 - [Roadmap](docs/ROADMAP.md): planned and deferred work, including no-GPU and Remote Desktop testing
 - [Windows trial guide](TRYING.md)
