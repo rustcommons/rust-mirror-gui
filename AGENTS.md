@@ -84,7 +84,9 @@ fetch/sync with progress and resume, multi-version assembly, retention preview
   nonterminal warnings and per-selection signature policy. Retain eframe
   0.38 and Rust 1.95. Finish PR #51 and release preparation together; the
   owner merges, waits for main CI, tags and approves Trusted Publishing.
-  Do not merge, tag or publish from this task.
+  Published on 2026-12-25 through Trusted Publishing run 51714102530,
+  with nine release assets and successful Linux/Windows public verification.
+  Do not merge, tag or publish from maintenance tasks.
   CI build artifacts for owner trials are allowed.
 - Prebuilt binaries on GitHub Releases: on 2026-11-15 the owner authorized
   attaching them from now on, replacing the earlier "notes only" rule.
