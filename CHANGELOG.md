@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- **Repository:** record 0.6.0 publication on 2026-12-25: nine signed release
+  assets, registry/docs.rs and clean locked install evidence, successful
+  main CI before tagging, and Linux/Windows verification. Point the public
+  download checker at v0.6.0.
+
 ## [0.6.0] - 2026-12-25
 
 - **Manifest authentication:** embed crates.io rust-mirror 0.7.0. Rust

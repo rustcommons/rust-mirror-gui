@@ -23,7 +23,7 @@ can stop or end it.
 
 **New here?** Read the [tutorial](docs/TUTORIAL.md): your first mirror in about 10 minutes.
 
-**Status: 0.6.0 release candidate; 0.5.5 remains the published GUI.**
+**Status: 0.6.0, published 2026-12-25.**
 Built-in rust-mirror 0.7.0 authenticates Rust channel manifests before
 trusting their component hashes. Verification is required by default;
 the selection editor offers an explicit recorded opt-out only for missing
@@ -136,7 +136,7 @@ verification instructions below.
 
 ```powershell
 # Windows (PowerShell): compare with the line for this file in SHA256SUMS
-Get-FileHash .\rust-mirror-gui-0.5.5-x86_64-pc-windows-msvc.zip
+Get-FileHash .\rust-mirror-gui-0.6.0-x86_64-pc-windows-msvc.zip
 ```
 
 ```sh
@@ -151,7 +151,7 @@ also has an attestation for its SBOM. With the
 [GitHub CLI](https://cli.github.com/):
 
 ```sh
-gh attestation verify rust-mirror-gui-0.5.5-x86_64-unknown-linux-gnu.tar.gz \
+gh attestation verify rust-mirror-gui-0.6.0-x86_64-unknown-linux-gnu.tar.gz \
   --repo rustcommons/rust-mirror-gui \
   --signer-workflow rustcommons/rust-mirror-gui/.github/workflows/build-binaries.yml
 ```
@@ -277,6 +277,7 @@ writes to a server: use only a fresh, empty test repository.
 ## Documentation
 
 - [Changelog](CHANGELOG.md) and [GitHub Releases](https://github.com/rustcommons/rust-mirror-gui/releases)
+- [0.6.0 publication record](docs/evals/2026-12-25-v0.6.0-publication.md): registry, signed assets, docs.rs and clean-install evidence
 - [0.5.5 publication record](docs/evals/2026-12-15-v0.5.5-publication.md): registry, signed assets, docs.rs and clean-install evidence
 - [Release notes for 0.6.0](docs/releases/v0.6.0.md), [0.5.5](docs/releases/v0.5.5.md), [0.5.4](docs/releases/v0.5.4.md), [0.5.3](docs/releases/v0.5.3.md), [0.5.2](docs/releases/v0.5.2.md), [0.5.1](docs/releases/v0.5.1.md), [0.5.0](docs/releases/v0.5.0.md), [0.4.3](docs/releases/v0.4.3.md), [0.4.2](docs/releases/v0.4.2.md), [0.4.1](docs/releases/v0.4.1.md), [0.4.0](docs/releases/v0.4.0.md), [0.3.0](docs/releases/v0.3.0.md), [0.2.0](docs/releases/v0.2.0.md) and [0.1.0](docs/releases/v0.1.0.md)
 - [Design and architecture](docs/DESIGN.md)
